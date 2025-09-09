@@ -1,0 +1,40 @@
+.platz {
+  color: black;
+  position: relative;
+  text-align: center;
+  font-size: 1cm;
+    font-weight: bold;
+    margin-top: 1cm;
+}
+
+.disziplin {
+  color: black;
+  position: relative;
+  text-align: center;
+  font-size: 0.9cm;
+    margin-top: 0.5cm;
+}
+
+.name {
+    color: black;
+  position: relative;
+  text-align: center;
+    margin-top: 1cm;
+    font-size: 1.25cm;
+}
+
+.verein {
+    color: black;
+  position: relative;
+  text-align: center;
+  font-size: 0.6cm;
+    padding-top: 0.5cm;
+}
+
+.datum {
+    color: black;
+  position: relative;
+  text-align: center;
+    margin-top: 1.5cm;
+  font-size: 0.5cm;
+}

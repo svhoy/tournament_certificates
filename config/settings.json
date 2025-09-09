@@ -1,0 +1,11 @@
+{
+  "tournament": "Bezirksvorentscheidung",
+  "year": "2024",
+  "city": "Gelsenkirchen",
+  "date": "14/15.09.2024",
+  "sign_left": "Ausrichter<br>PSV Gelsenkirchen-Buer",
+  "sign_left_img": "templates/static/images/unters_links.png",
+  "sign_right": "Jürgen Kramer<br>BLV-NRW Jugendausschuss Nord 1",
+  "sign_right_img": "templates/static/images/unters_rechts.png",
+  "bg_img": "templates/static/images/bg_blv.jpg"
+}

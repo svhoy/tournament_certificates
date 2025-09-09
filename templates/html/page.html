@@ -1,0 +1,23 @@
+<section class="page">
+    <img class="bg" src="{{ bg_img }}">
+    <section class="title">
+        <div class="turnier-name">{{ tournament }}</div>
+        <div class="jahr">{{ year }}</div>
+        <div class="platz">Platz {{ place }}.</div>
+        <div class="disziplin">{{ discipline }}</div>
+       {{ winner }}
+        <div class="datum">{{settings.city}}, {{ settings.date }}</div>
+        <div class="unterschriften">
+            <div class="sign links">
+                <img class="sign_img" src="{{ sign_left_img }}">
+                <hr/>
+                <div class="sign_name">{{ settings.sign_left}} </div>
+            </div>
+            <div class="sign rechts">
+                <img class="sign_img" src="{{ sign_right_img }}">
+                <hr/>
+                <div class="sign_name">{{ settings.sign_right }}</div>
+            </div>
+        </div>
+    </section>
+</section>
