@@ -2,9 +2,10 @@
 Certificate generation module. Feed with a dictionary of winners.
 """
 
-from jinja2 import Environment, FileSystemLoader
-from weasyprint import HTML, CSS
 import pathlib
+
+from jinja2 import Environment, FileSystemLoader
+from weasyprint import CSS, HTML
 
 from .settings import get_settings
 
@@ -20,7 +21,9 @@ class Certificate:
         self.environment = Environment(loader=FileSystemLoader("templates"))
         self.settings = get_settings()
 
-        self.folder = self.settings["year"] + "_" + self.settings["tournament"]
+        self.folder = (
+            "data/" + self.settings["year"] + "_" + self.settings["tournament"]
+        )
         self.check_folder()
 
     def check_folder(self):
