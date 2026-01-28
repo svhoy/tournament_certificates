@@ -40,6 +40,24 @@ wheels = [
 ]
 
 [[package]]
+name = "btp-connector"
+version = "0.1.0"
+source = { editable = "../btp-connector" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "btp-connector", editable = "../btp-connector" },
+    { name = "mypy", specifier = ">=1.15.0" },
+    { name = "ruff", specifier = ">=0.9.9" },
+]
+test = [
+    { name = "pytest", specifier = ">=8.3.5" },
+    { name = "pytest-socket", specifier = ">=0.7.0" },
+]
+
+[[package]]
 name = "cffi"
 version = "1.17.1"
 source = { registry = "https://pypi.org/simple" }
@@ -352,6 +370,7 @@ name = "tournament-certificates"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "btp-connector" },
     { name = "jinja2" },
     { name = "weasyprint" },
 ]
@@ -366,6 +385,7 @@ test = [
 
 [package.metadata]
 requires-dist = [
+    { name = "btp-connector", editable = "../btp-connector" },
     { name = "jinja2", specifier = ">=3.1.6" },
     { name = "weasyprint", specifier = ">=66.0" },
 ]

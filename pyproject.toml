@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "btp-connector",
     "jinja2>=3.1.6",
     "weasyprint>=66.0",
 ]
@@ -26,3 +27,6 @@ dev = [
 test = [
     "pytest>=8.4.1",
 ]
+
+[tool.uv.sources]
+btp-connector = { path = "../btp-connector", editable = true }
