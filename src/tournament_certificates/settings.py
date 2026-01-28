@@ -5,7 +5,7 @@ def get_settings():
     return json.load(open("config/settings.json"))
 
 
-def get_setting(key: str) -> str | int:
+def get_setting(key: str) -> str:
     settings = get_settings()
     return settings.get(key)
 
