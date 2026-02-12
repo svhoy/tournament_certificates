@@ -1,6 +1,6 @@
 from .btp_service import BTPService
 from .certificates import Certificate
-from .utils import get_winner
+from .utils import get_full_discipline_name, get_winner
 
 
 def get_input() -> int:
@@ -37,8 +37,11 @@ def main():
 	draws = btp.get_draws(tournament_info)
 	draw = next((e for e in draws if e["EventID"] == discipline["ID"]), None)
 	winner = get_winner(tournament_info, draw)
-	print(winner)
+
 	certificate = Certificate()
+	certificate.create_certificate(
+		winner, get_full_discipline_name(discipline["Name"])
+	)
 
 
 if __name__ == "__main__":

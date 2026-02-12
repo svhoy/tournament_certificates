@@ -1,5 +1,6 @@
+from collections import defaultdict
+
 from btp_connector.utils import btp_types, btp_utils
-from btp_connector.utils.btp_utils import get_matches_with_player
 
 
 def get_finales(matches, draw_id) -> list:
@@ -11,11 +12,15 @@ def get_finales(matches, draw_id) -> list:
 	]
 
 
+def get_group_matches(matches, draw_id) -> list:
+	return [m for m in matches if m.get("DrawID") == draw_id]
+
+
 def check_discipline_finished(matches) -> bool:
 	return all("Winner" in match for match in matches)
 
 
-def get_full_name(discipline_name: str) -> str:
+def get_full_discipline_name(discipline_name: str) -> str:
 	# Versuche zu splitten (Format: "JE U13")
 	parts = discipline_name.split()
 
@@ -70,12 +75,96 @@ def get_winner_ko_system(draw_id: int, matches) -> dict:
 	return winners
 
 
-def get_winner_group_system(drawID: int, matches) -> dict:
+def calculate_group_table(matches) -> list:
+	table = defaultdict(
+		lambda: {
+			"wins": 0,
+			"sets_won": 0,
+			"sets_lost": 0,
+			"points_won": 0,
+			"points_lost": 0,
+			"players": None,
+		}
+	)
+
+	for match in matches:
+		team1_players = match["players"][0]
+		team2_players = match["players"][1]
+
+		# Team-Key eindeutig über Player-IDs
+		team1_key = tuple(p["ID"] for p in team1_players)
+		team2_key = tuple(p["ID"] for p in team2_players)
+
+		# Spieler merken
+		table[team1_key]["players"] = team1_players
+		table[team2_key]["players"] = team2_players
+
+		# Sieger
+		if match["Winner"] == 1:
+			table[team1_key]["wins"] += 1
+		elif match["Winner"] == 2:
+			table[team2_key]["wins"] += 1
+
+		# Sätze auswerten
+		if "Sets" in match:
+			for s in match["Sets"]["Set"]:
+				t1, t2 = s["T1"], s["T2"]
+
+				table[team1_key]["points_won"] += t1
+				table[team1_key]["points_lost"] += t2
+				table[team2_key]["points_won"] += t2
+				table[team2_key]["points_lost"] += t1
+
+				if t1 > t2:
+					table[team1_key]["sets_won"] += 1
+					table[team2_key]["sets_lost"] += 1
+				else:
+					table[team2_key]["sets_won"] += 1
+					table[team1_key]["sets_lost"] += 1
+
+	# Differenzen berechnen
+	for team in table:
+		table[team]["set_diff"] = (
+			table[team]["sets_won"] - table[team]["sets_lost"]
+		)
+		table[team]["point_diff"] = (
+			table[team]["points_won"] - table[team]["points_lost"]
+		)
+
+	# Sortieren
+	ranking = sorted(
+		table.items(),
+		key=lambda x: (x[1]["wins"], x[1]["set_diff"], x[1]["point_diff"]),
+		reverse=True,
+	)
+
+	# 🔥 Tuple + Dict zusammenführen + nur Top 3 zurückgeben
+	result = [{"team_ids": team_ids, **data} for team_ids, data in ranking[:3]]
+
+	return result
+
+
+def get_winner_group_system(draw_id: int, matches, draw_size) -> dict:
 	"""
 	Get the winner of a group system for a given discipline.
 	"""
 	winners = {}
+	group_matches = get_group_matches(matches, draw_id)
 
+	top3 = calculate_group_table(group_matches)
+
+	# Gewünschtes Format erzeugen
+	for i, data in enumerate(top3):
+		team = []
+		for p in data["players"]:
+			team.append(
+				{
+					"Name": f"{p['Firstname']} {p['Lastname']}",
+					"ClubID": p["ClubID"],
+				}
+			)
+		winners[i + 1] = team
+	print(winners)
 	return winners
 
 
@@ -103,11 +192,13 @@ def get_winner(tournament_info: dict, draw: dict) -> dict:
 	matches_with_players = btp_utils.get_matches_with_player(
 		tournament_info["Result"]["Tournament"]
 	)
-
+	print(draw["DrawTypeID"])
 	if draw["DrawTypeID"] in btp_types.DRAW_TYPES["KO"]:
 		winners = get_winner_ko_system(draw["ID"], matches_with_players)
 	elif draw["DrawTypeID"] in btp_types.DRAW_TYPES["Group"]:
-		winners = get_winner_group_system(draw["ID"], matches_with_players)
+		winners = get_winner_group_system(
+			draw["ID"], matches_with_players, draw["DrawSize"]
+		)
 	else:
 		raise ValueError("Unknown Draw Type ID")
 
